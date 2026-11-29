@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.1
+
+- `test-slop` now names an ignored failure as one more way a change hides a failing test: the test command still runs, but `|| true`, a step that is allowed to fail or a dropped exit code keeps it from failing the build. It is listed with the tests changed to pass and reported, not edited.
+- Tested by a fresh agent on a JavaScript project where a branch broke the code and bent the tests to fit. The changed-tests checks passed as written, but the run filed an ignored CI failure under "Not checked". That led to this change. A second fresh agent on a fresh copy passed with the new wording.
+
 ## 0.18.0
 
 - Ruby language check: nil and truthiness, rescues that are too wide, shared defaults, bang methods that return `nil`, precedence of `and` and `or`, string and symbol keys, unsafe input handling, and a short Rails list. It lists what is not slop in Ruby, such as methods reached by name and `self.` on a setter.
