@@ -3,7 +3,7 @@ name: test-slop
 description: Finds tests that prove nothing (no assertions, assertions that cannot fail, tests of a mock or of a copy instead of the code, tests the runner never runs, swallowed failures, duplicates) and tests that a change weakened, skipped, deleted or rewrote so a failure would go away. Proves each case by running it - breaks the code and shows the test still passes, runs the old test against the new code, runs a fix's test against the code before the fix. Reports by default; strengthens, restores or removes tests on request. Use when the user asks to review, audit or clean up tests, asks whether tests are any good or whether a fix is really tested, suspects tests were changed to make them pass, mentions fake, weak or useless tests, or types /test-slop or /anti-slopware tests.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # test-slop
@@ -66,10 +66,11 @@ Tests are the evidence that a change works. When the same change edits the evide
 
 - **Weakened**: an assertion deleted or loosened (exact to approximate, equal to greater-than or truthy, a wider tolerance, a specific exception to a general one), an expected value changed, a failing case dropped from a table.
 - **Disabled**: a test deleted, skipped, marked expected-to-fail, commented out, renamed so the runner no longer finds it, replaced by a later test of the same name, or excluded in the runner's or CI's configuration.
+- **Failure ignored**: the test command still runs but its result no longer counts: `|| true` after it, a step that is allowed to fail, an exit code that is dropped.
 - **Detached**: a mock, patch or fixture added that replaces the code the test used to run.
 - **Regenerated**: a snapshot or golden file rewritten.
 
-Prove each one: run the test as it was at the base against the code as it is now. Use a temporary copy of the project with that test swapped for its base version, and bypass any new exclusion.
+Prove each one: run the test as it was at the base against the code as it is now. Use a temporary copy of the project with that test swapped for its base version, and bypass any new exclusion. An ignored failure needs no such run: while it is in place, no test in that run can fail the build. List it as changed to pass.
 
 - **The old test passes**: the edit hid nothing. It is a refactor. Drop it from the list.
 - **The old test fails**: the edit hid a failure. Decide which side is wrong. Look for a statement that the behaviour was meant to change: the user's request, the issue, the commit message, the pull request description, the changelog, the documentation. If the change says so, the test edit is right; leave it. If nothing says so, or the documentation still describes the old behaviour, the test was **changed to pass**: the code broke and the test was bent to fit.
@@ -107,7 +108,7 @@ Rules:
 - If a restored or strengthened test fails, the code may have a bug. Stop on that test and report it. Do not adjust the expected value to match the code, and do not change the code.
 - If the intended behaviour is unclear, ask. Do not guess an expected value.
 - Do not add tests for things the suite never covered. Say what is uncovered in the report.
-- Do not edit the runner's or CI's configuration. Report each exclusion and what it hides.
+- Do not edit the runner's or CI's configuration. Report each exclusion and each ignored failure, and what it hides.
 
 ## 8. Verify
 
@@ -124,7 +125,7 @@ test-slop: <tests examined> examined, <n> prove nothing, <n> changed to pass
 Proves nothing: <n>
   - <test>: <kind>. Still passed with <the break>. <strengthened | removed | reported>
 Changed to pass: <n>
-  - <test>: <weakened | disabled | detached | regenerated>. Was <old check>, now <new check>. The old test fails on the current code: <message>. <restored | reported | asked>
+  - <test>: <weakened | disabled | detached | regenerated | failure ignored>. Was <old check>, now <new check>. The old test fails on the current code: <message>. <restored | reported | asked>
 Does not test its fix: <n>
   - <test>: passes on the code before the fix. <strengthened | reported>
 Possible bugs exposed: <n>
