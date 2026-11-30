@@ -4,6 +4,7 @@
 
 - `test-slop` now names an ignored failure as one more way a change hides a failing test: the test command still runs, but `|| true`, a step that is allowed to fail or a dropped exit code keeps it from failing the build. It is listed with the tests changed to pass and reported, not edited.
 - Tested by a fresh agent on a JavaScript project where a branch broke the code and bent the tests to fit. The changed-tests checks passed as written, but the run filed an ignored CI failure under "Not checked". That led to this change. A second fresh agent on a fresh copy passed with the new wording.
+- `test-slop` was then tested by a fresh agent on a Go project where a branch broke the code and bent the tests to fit: a skip, a rename the runner does not collect, a build tag, a `TestMain` that drops the exit code, a stub, a rewritten golden file, a filter in CI and a piped test command. It passed with no change needed.
 
 ## 0.18.0
 
