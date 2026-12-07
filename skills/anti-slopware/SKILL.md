@@ -3,7 +3,7 @@ name: anti-slopware
 description: Improves code quality without changing behaviour, so a project stays easy to maintain and to improve. Removes duplicated and useless code, simplifies verbose code, makes code easier to understand, change and navigate, and keeps every change small and explained so it can be checked. Three levels - easy (duplication only), medium (plus dead and useless code), hard (plus simplifying, clear naming and organisation). Includes bug checks for Python, JavaScript, TypeScript, Java, C#, C, C++, Go, Rust, PHP, Dart, Ruby, SQL and shell scripts. Use when the user asks to clean up, deslop, dedupe, simplify, tidy or reorganise code, to make code more readable or maintainable, to remove dead code or AI slop, or types /anti-slopware. Two modes - guard (prevents slop in code as it is written; use when the user asks for guard mode, slop-free code, or to keep new code clean) and fix (cleans existing code, from the current change to a whole project).
 license: MIT
 metadata:
-  version: "0.18.1"
+  version: "0.18.2"
 ---
 
 # anti-slopware
@@ -62,7 +62,7 @@ Steps 2 to 7 are fix mode.
 - No path given: the files changed on this branch (`git diff` against the base branch, plus uncommitted changes). Only touch lines in, or directly entangled with, those changes.
 - Path given: that file or folder.
 - `all` given: the whole project, one folder or module at a time. Finish steps 3 to 7 for one before starting the next, so each batch is small enough to review. At `medium` and `hard`, get approval per batch. Stop and ask if a batch would change more than about 300 lines.
-- Never edit test files in the same run as the code they test. They are the safety net, and a net that changes with the code proves nothing. Clean tests only when the path given is a test file or folder.
+- Never edit test files in the same run as the code they test. They are the safety net, and a net that changes with the code proves nothing. Clean tests only when the path given is a test file or folder. This stops edits, not reading: the language checks in step 4 still cover the test files and report what they find there.
 - Never edit: generated files, vendored or third-party code, lock files, migrations, snapshots, anything matched by `.gitignore`.
 
 ## 3. Record a baseline
