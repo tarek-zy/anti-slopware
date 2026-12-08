@@ -3,7 +3,7 @@ name: error-slop
 description: Finds error handling that hides failures - empty catch blocks, errors replaced by a default value, log-and-carry-on, catch-everything handlers, lost root causes, fake success - and tells them apart from deliberate handling. Reports by default; fixes on request. Use when the user asks to review or clean up error handling or exception handling, mentions swallowed, hidden or silent errors, try/except or try/catch overuse, or types /error-slop or /anti-slopware errors.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # error-slop
@@ -67,10 +67,11 @@ Rules:
 - Never invent a new fallback value or a new recovery path.
 - Never replace one catch-everything with a different catch-everything.
 - Do not edit tests. A test that asserted the silent behaviour and now fails is a decision for the user: report it.
+- A fix must not stop the tests from building. In a compiled language, giving a function an error return, a result type or a checked exception changes its signature, and every test that calls it stops compiling, along with the other tests in its package. If the only fix changes a signature that a test calls, do not apply it: report the finding with the change it needs and the test lines that would have to follow.
 
 ## 6. Verify
 
-Rerun the checks. Then, for each fix, trigger the failure and confirm it is now visible in the way the report says.
+Rerun the checks. They must give the baseline result, apart from tests listed as asserting the silent behaviour. If anything else fails or no longer builds, undo the fix that caused it and report that finding instead. Then, for each fix, trigger the failure and confirm it is now visible in the way the report says.
 
 ## 7. Report
 
