@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.3
+
+- `error-slop` now keeps the tests building. In a compiled language, a fix that gives a function an error return, a result type or a checked exception changes its signature, and the tests that call it stop compiling. When that is the only fix, the finding is reported with the change it needs and the test lines that would have to follow, and the code is left alone. The verify step now says the checks must give the baseline result, and that a fix that breaks anything else is undone and reported.
+- Tested by a fresh agent with `fix` on a Go project (standard library only) with planted problems and traps: read and parse errors dropped, a write and a close ignored, files skipped with `continue`, `nil, nil` returned for a failed open and for an unreachable server, a parse error replaced by a port, by a quantity of 0 and by a price of 0, a rename ignored before a truncate, a deferred close that overwrites the error in flight, a sentinel error wrapped with `%v`, an error replaced by a fixed message, a bare `recover()`, a retry with no end, a function that always returns `true`, failures logged and counted as applied, and a handler that answers 200 after a failed save. The traps were a documented default for an unset value, an optional file, a first run with no checkpoint, skipped blank and comment lines, best-effort removal of a temporary file, a bounded retry on one error, a cache miss that falls through, a boundary handler in `main`, a `recover` that logs the stack and returns the panic as the job's error, cancellation as a normal stop, an error type with `Unwrap`, errors collected with `errors.Join`, a hash write, a deferred close on a file opened for reading, and the test files.
+- The first run found every planted problem and changed no trap, but three of its fixes added an error return to functions the tests call, and the tests of two packages no longer compiled. That led to this change. A second fresh agent on a fresh copy found every planted problem, changed no trap, reported the two findings whose only fix changes a signature and left build, vet and tests passing.
+
 ## 0.18.2
 
 - The language checks now cover test files. The rule that test files are not edited in the same run as the code they test now says that it stops edits, not reading, so a bug in a test is still reported as a finding.
