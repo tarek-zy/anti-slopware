@@ -3,7 +3,7 @@ name: dep-check
 description: Checks a project's dependencies against what the code really uses - finds declared packages nothing uses, imports of packages that are not declared, and names that may not exist at all (AI-invented packages), and never adds a package without evidence that it exists. Reports by default; edits the manifest on request. Use when the user asks to check, audit, prune or clean up dependencies, requirements or packages, asks about unused or missing dependencies or hallucinated packages, or types /dep-check or /anti-slopware deps.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # dep-check
@@ -47,6 +47,7 @@ Run what is installed and confirm each hit by reading, because these tools misju
 - **Missing**: imported but not declared. It works today only because another package happens to pull it in, or it is installed on this machine.
 - **Misplaced**: a test or build tool among runtime dependencies, or the reverse.
 - **Overlapping**: two packages doing one job. Report it as a question, not a fault.
+- **Not proven to exist**: declared in the current change, and step 5 finds no evidence for it.
 
 ## 5. Does the package exist?
 
@@ -58,7 +59,7 @@ Evidence, in this order:
 
 1. An entry in the lock file.
 2. It is installed in the project's environment.
-3. A lookup of the exact name in the ecosystem's registry, when the network is available. If it exists, check it is the package the code means and not a look-alike of a well-known one.
+3. A lookup of the exact name in the ecosystem's registry, or in the registry the project configures, when the network is available. If it exists, check it is the package the code means and not a look-alike of a well-known one.
 
 None of these: the answer is "could not verify". Your own memory of a package name is not evidence; that is how invented names get in. Never install a package to find out whether it exists.
 
@@ -75,9 +76,11 @@ None of these: the answer is "could not verify". Your own memory of a package na
 ## 7. Fix (only with `fix`, after showing the list)
 
 - **Unused**: remove the line from the manifest.
-- **Missing, and it exists**: add it, with the version from the lock file or the installed version.
+- **Missing, and it exists**: add it, with the version from the lock file or the installed version. When the registry is the only evidence, use the current version it reports.
 - **Missing, could not verify**: do not add it. Report it and tell the user to check the registry.
 - **Missing, not in the registry**: do not add it. The import is a bug in the code. Report the file and line; do not edit the code.
+- **Declared in the current change, not in the registry**: remove the line. No install can succeed with it, and anyone can register the name. Report each import of it as a bug in the code; do not edit the code.
+- **Declared in the current change, could not verify**: leave the line. Report it and tell the user to check the registry.
 - **Misplaced** and **overlapping**: report only, unless the user asks.
 
 Do not run an install. Tell the user the command that refreshes the environment and the lock file.
@@ -97,6 +100,8 @@ Unused: <n>
   - <package>: no import, command or configuration uses it. <removed | reported>
 Missing: <n>
   - <package>: imported in <file>:<line>. Exists: <yes, lock file | yes, installed | yes, registry | no, not in the registry | could not verify>. <added <version> | not added>
+Not proven to exist: <n>
+  - <package>: declared in this change, imported in <file>:<line>. Exists: <no, not in the registry | could not verify>. <removed | kept>
 Misplaced: <n>
 Overlapping: <n>
 Kept (looks unused, is not): <package>: <why>
