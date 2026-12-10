@@ -3,7 +3,7 @@ name: organize
 description: Improves how a codebase is organised without changing what it does - splits files that do several unrelated jobs, moves code to where a reader would look for it, breaks up utils dumping grounds, removes circular dependencies and stale duplicate modules, and makes the layout consistent. Plans first, then makes one pure move at a time, keeping every existing import path working. Use when the user asks to organise, restructure, reorganise or tidy a project's structure, files, folders or modules, says a file is too big or code is hard to find, or types /organize or /anti-slopware organize.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # organize
@@ -71,8 +71,9 @@ One move at a time:
 1. **Move, do not edit.** The moved code stays character for character the same. The only other things that change are imports and the way a moved name is referred to (`utils.money(x)` becomes `money(x)`). Any improvement to the code itself is a separate change, for another day or another skill.
 2. **Keep every old path working.** Where code is imported from its old location by tests, documentation, other packages or anything public, leave a re-export at the old location. Remove a re-export only if the user asks.
    A re-export covers reading a name, not changing it. If any code assigns to or patches a module-level value through the old path (a setting, a constant patched in a test, a registry), leave that value where it is. Search for such assignments before moving it.
+   A re-export makes the old location depend on the new one. If that would create a circular import, or make lower-level code depend on higher-level code, do not make the move that way. Give the code a home the old location may depend on, or leave it where it is and list it under "Skipped" with what holds it there. In a language with no re-export, a forwarding declaration at the old location does the same job (a function that calls the new one, a type alias, a constant set from the new one) and follows the same rule.
 3. **Update references that are text**: configuration, entry points, documentation, scripts. An entry point must still resolve.
-4. **Do not edit tests.** They must pass unchanged, through the old paths. That is the proof the move was safe.
+4. **Do not edit tests.** They must pass unchanged, through the old paths. That is the proof the move was safe. A test that sits inside the package it tests and uses private names cannot follow a move through a re-export. If a move needs such a test to change or to move, do not make it: list it under "Skipped" and name the test.
 5. **Use the version-control move** (`git mv`) when the whole file moves, so history follows.
 6. **Run the checks after every move.** If they fail, undo that move and list it under "Skipped".
 
