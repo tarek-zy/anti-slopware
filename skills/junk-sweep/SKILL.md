@@ -3,7 +3,7 @@ name: junk-sweep
 description: Finds files a coding session left behind and caches that only waste disk space - review screenshots, scratch scripts, throwaway logs, build output - shows them with sizes, and removes them only after approval. Tells a useless cache from a backup, and a throwaway debug log from a log that matters. Never touches backups, application or audit logs, tracked files, referenced files, secrets or user data. Use when the user asks to clean up a workspace or project folder, free disk space, remove leftover screenshots, temporary files or build caches, or types /junk-sweep or /anti-slopware junk.
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # junk-sweep
@@ -30,7 +30,7 @@ A file is a candidate only if it is in one of these two groups **and** passes ev
 - Tool caches kept inside a dependency folder, such as `node_modules/.cache/`. The cache is a candidate; the dependency folder around it is not.
 - System files: `.DS_Store`, `Thumbs.db`.
 
-Confirm each is really generated: it is ignored by git or untracked, and the project has the tool that produces it. A folder named `build` that holds hand-written files is not a candidate.
+Confirm each is really generated: it is ignored by git or untracked, and the project has the tool that produces it. A folder named `build` that holds hand-written files is not a candidate. If a generated folder also holds a file its tool did not produce, list the generated parts by path, not the folder.
 
 **Session leftovers**: files made while working that are not part of the project.
 
@@ -121,6 +121,7 @@ Also offer, in one line each and without pressing: the dependency folders, and t
 ## 5. Clean (only with `clean`, after the list is approved)
 
 - Prefer the project's own clean command for regenerable output: `flutter clean`, `cargo clean`, `gradle clean`, `dotnet clean`, `make clean`, `npm run clean`.
+- Run a clean command only when everything it deletes is on the approved list. It removes its whole output folder, so if that folder holds a file that was kept or is under "Not sure", do not run it: delete the listed paths one by one. Read a clean target the project wrote itself (`make clean`, `npm run clean`) before running it.
 - Otherwise delete exactly the paths on the approved list, one by one. No wildcards, and no deleting a folder that is not itself on the list.
 - Then delete the "Not sure" items the user said yes to in step 4b, and only those.
 - If deleting is not permitted, move the items into a `_to_delete/` folder in the project and tell the user to remove it.
@@ -130,6 +131,8 @@ Also offer, in one line each and without pressing: the dependency folders, and t
 
 Confirm each listed path is gone, that `git status` shows no tracked file changed or deleted, and that the project's checks still pass.
 
+A build or a test run recreates output that was just removed. After the checks, remove again what they recreated, the approved paths only, and say so in the report. Do not run a check that writes to a kept file, such as starting the application when it appends to its log.
+
 ```
 Removed: <n> items, <size freed>
 Removed because you said yes: <path>
@@ -138,5 +141,6 @@ Still waiting for your answer:
   - <the question, repeated in full>
 Could not remove: <path>: <why>
 Checks: <command> <result>
+Recreated by the checks and removed again: <path>
 To stop these coming back: <.gitignore lines to consider>
 ```
