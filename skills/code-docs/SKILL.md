@@ -3,7 +3,7 @@ name: code-docs
 description: Documents a codebase so people and coding agents can find their way around it - a file map, how the parts fit together, the logic that is not obvious from the code, reference docstrings, and comments that are short, correct and useful. Learns the project's existing documentation system first and extends it; never imposes a template. Moves long comment blocks into doc files and leaves a pointer; never deletes information. Use when the user asks to document code, write or update docs, add a file map or architecture notes, fix or organise comments or docstrings, check whether docs are out of date, or types /code-docs or /anti-slopware docs.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # code-docs
@@ -64,6 +64,7 @@ Comments are part of the documentation. Organise them; do not strip them.
 - **Keep** every comment that carries something the code does not: why, a constraint, a unit, a warning, an example, a link to an issue.
 - **Long explanation in the code** (more than about ten lines): move the full text to a doc file in the project's docs, and leave a short comment that states the key point and points to it: `# Proration uses actual days in the year. See docs/billing.md#proration.` Everything the long comment said must be in the doc.
 - **Wrong or stale comment**: check it against the code. If the code is clearly the truth, correct the comment. If you cannot tell which is right, do not guess: report it as a question.
+- **A statement the code cannot show** (where a figure comes from, who set a rule, why): the code cannot prove it wrong. When another comment or a doc page disagrees with it, change neither and report the two as a question.
 - **Comment that only repeats the code**: improve it to say why, or fold it into the function's docstring. Remove it only if nothing would be lost.
 - **Scattered comments on one topic**: gather them into one comment or docstring where the reader meets the topic first.
 - **Edit narration** ("changed this to use the new API", "removed the old check"): that is history, and history belongs in the commit message. Remove it once you have checked it says nothing about the code as it is now.
@@ -74,6 +75,7 @@ Never touch:
 - Licence and copyright headers.
 - `TODO`, `FIXME`, `HACK` and `XXX` notes. List them in the report.
 - Commented-out code. That is dead code, not documentation; the `anti-slopware` skill handles it.
+- Generated files and vendored code. The next generation or update overwrites an edit there. A comment in a generated file comes from its generator or template: change it there, or report it. Describe the file from outside, in the file map.
 
 ## 5. Rules for what you write
 
@@ -82,7 +84,7 @@ Never touch:
 - **Document what is not obvious.** Do not restate code in prose. A page that says nothing a reader could not see in ten seconds should not exist.
 - **Point to code by path and name**, never by line number. Line numbers rot.
 - **Every pointer must resolve.** A comment that names a doc file or section must name one that exists.
-- **Historical records stay as written**: decision records, changelog entries, release notes. Add a new one; do not rewrite an old one.
+- **Historical records stay as written**: decision records, changelog entries, release notes. Add a new one; do not rewrite an old one. A decision record you add after the fact says so and names what it was written from (a commit, an issue). Give it the project's status for a record that is not accepted yet: accepting it is the user's call, so list it as a question.
 - **Docstrings can be behaviour.** A docstring used as command-line help, shown by an API, or containing a doctest is read by the program. Change it only with care, and run the doctests and the help output afterwards.
 - **Docs for agents**: if the project keeps a file for coding agents, keep it short and make it point to the file map and the key docs. Create one only if the user asks.
 
