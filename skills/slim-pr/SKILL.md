@@ -3,7 +3,7 @@ name: slim-pr
 description: Writes or trims a pull request description so a human can review the change quickly - what changed, why, how to test it, and the risks - with no filler and no claim the diff does not support. Also flags noise in the diff and pull requests too large to review. Use when the user asks to write, shorten, clean up or check a PR or merge request description, to prepare a branch for review, or types /slim-pr or /anti-slopware pr.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # slim-pr
@@ -24,13 +24,15 @@ Report these. Do not change the branch unless the user asks.
 
 - **Unrelated changes**: formatting-only edits in files the change did not need, drive-by refactors, renames that serve another purpose.
 - **Stray files**: debug output, logs, screenshots, editor and system files, local configuration.
-- **Secrets**: a file or line that looks like a key, password or token. Say where it is. Never print its value, in the description or anywhere else.
+- **Secrets**: a file or line that looks like a key, password or token. Say where it is. Never print its value, in the description or anywhere else. Look in every commit of the branch (`git log -p <base>..HEAD`), not only in the final diff: a secret that one commit added and a later one deleted is still in the history that a push publishes. Name the commit. A branch that holds a secret, in the diff or in its history, is not ready: say that the secret has to come out of those commits before the branch is pushed, and that it has to be replaced if the branch was pushed already.
 - **Generated and lock files** changed with no dependency change to explain them.
 - **Size**: more than about 400 changed lines of hand-written code, or several unrelated purposes in one branch. Propose a split and name the pieces.
 
 ## 3. Write
 
-Use the repository's template if it has one. Otherwise use exactly these four parts:
+Use the repository's template if it has one: keep its headings and their order, and put the content of the four parts below where it fits. Risks go in the section the template has for them, such as rollout or deployment notes. If it has none, add **Risks** at the end. Remove the template's instruction comments. Keep its checklist, and tick a box only when the diff shows it done. The rules below hold for a template too.
+
+With no template, use exactly these four parts:
 
 ```
 **What**
@@ -53,16 +55,18 @@ Rules:
 - **200 words at most**, unless the user asks for more.
 - **Every statement is supported** by the diff or by something the user said. If you cannot support a claim from a draft, leave it out: performance numbers, coverage figures, "fully tested", "no breaking changes", "backward compatible". Check such claims against the diff. A draft that says "no breaking changes" above a renamed setting is wrong, and the description must say so under Risks.
 - **Never trim these**, however short the description must be: breaking changes, migrations, new or renamed settings and environment variables, security-relevant changes, manual deployment steps, known gaps in testing, the issue reference.
-- **Why is never invented.** If nothing states the reason, write `Why: not stated` and ask the user.
+- **Why is never invented.** If nothing states the reason, write `Why: not stated` and ask the user. A branch with several purposes needs a reason for each: write `not stated` for the one that has none.
+- **Noise stays out of the description.** What step 2 found goes in the list after the description, for the author to fix before the pull request is opened. The description never says that the branch holds a secret, or where.
 - **Risks is never left empty.** Write `None known` only after checking the diff for each item in the list above.
 - **Leave out**: a file-by-file restatement of the diff, emoji, extra headings, "This PR" as an opener, a summary of the summary, checklists nobody will tick, thanks and sign-offs, generated-by lines, and filler words such as comprehensive, robust, seamless, enhance and leverage.
 - Plain sentences. Put identifiers in backticks.
 
 ## 4. Deliver
 
-Give the description in one block, ready to paste, or write it to the file the user names. Then, outside the description, list only what applies:
+Give the description in one block, ready to paste, or write it to the file the user names. A draft the user gave is input: do not overwrite it unless they ask. Then, outside the description, list only what applies:
 
 ```
+Secrets: <file and line, or commit and file. Never the value.> Remove before the branch is pushed.
 Noise in the diff:
   - <file or change>: <why it does not belong>
 Claims left out:
