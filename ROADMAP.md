@@ -15,6 +15,7 @@ Shipped one skill at a time, each with examples and tests.
 - [x] `review-map`: a reading guide for the reviewer
 - [x] `split-pr`: plans how to break one large change into small pull requests
 - [x] `junk-sweep`: leftover screenshots, temp files and regenerable build caches; lists first, deletes after approval
+- [x] `clean-commits`: commit messages in the project's convention, fix-up commits folded into the commit they correct; plans first, rewrites only commits nobody else has
 
 ## v1.1
 
@@ -25,7 +26,6 @@ Shipped one skill at a time, each with examples and tests.
 
 ## v1.2
 
-- `clean-commits`: tidy commit messages and group fix-up commits
 - `slop-report`: audit only
 - `mem-safe`: the C checks as their own skill
 

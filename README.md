@@ -93,6 +93,8 @@ The `review-map` skill writes a reading guide for the reviewer: which files to r
 
 The `split-pr` skill plans how to break one oversized branch into small pull requests: one purpose each, mechanical changes first, tests kept with the code they test, and a list of what should be dropped. It writes the plan and leaves the branch alone.
 
+The `clean-commits` skill tidies the commits of a branch before review. It rewrites messages such as `wip` and `fix typo` in your project's own convention, folds a fix-up commit into the commit it corrects, and removes an attempt together with its revert. It plans first and rewrites only when asked. It never touches a commit that is pushed, shared with another branch or part of a merge, it never pushes, and the files are identical afterwards.
+
 ## Before and after
 
 One function from [`examples/python`](examples/python), cleaned with `/anti-slopware hard`:
@@ -176,6 +178,7 @@ Run it as `/anti-slopware`.
 | `/anti-slopware organize` or `/organize` | Plan a better file and module structure; add `apply` to carry it out one move at a time |
 | `/anti-slopware pr` or `/slim-pr` | Write or trim the pull request description |
 | `/anti-slopware split` or `/split-pr` | Plan how to break one oversized branch into small pull requests |
+| `/anti-slopware commits` or `/clean-commits` | Plan how to tidy a branch's commits and their messages; add `apply` to rewrite the ones nobody else has |
 | `/anti-slopware map` or `/review-map` | A reading guide for the reviewer: where to start, what needs careful eyes, what to skim |
 | `/anti-slopware junk` or `/junk-sweep` | List leftover files and caches with sizes; add `clean` to remove them after approval |
 | `/anti-slopware errors` or `/error-slop` | Report error handling that hides failures; add `fix` to change it |
