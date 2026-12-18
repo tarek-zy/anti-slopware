@@ -263,6 +263,7 @@ Cleanup is one job. Finding bugs is another. For each language in your code, the
 | Shell | `bash -n` or `sh -n`, ShellCheck, checkbashisms | Unquoted expansions, Bash syntax under `sh`, failures a pipeline hides, `eval` on input |
 | SQL | A scratch database, `EXPLAIN`, SQLFluff | `= NULL`, join fan-out, outer joins turned inner, `UPDATE` with no `WHERE`, positional `INSERT ... SELECT *` |
 | Ruby | `ruby -wc`, RuboCop, Brakeman, bundler-audit | Bang methods that return `nil`, `rescue Exception`, shared `Hash.new([])` defaults, `and` and `or` precedence |
+| Kotlin | The project's build or `kotlinc`, detekt, Android Lint | `!!` and platform types, `data class` equality, coroutines nobody cancels or awaits, `?.let { } ?:` running both sides |
 
 </details>
 
