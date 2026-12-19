@@ -99,6 +99,8 @@ The `review-map` skill writes a reading guide for the reviewer: which files to r
 
 The `split-pr` skill plans how to break one oversized branch into small pull requests: one purpose each, mechanical changes first, tests kept with the code they test, and a list of what should be dropped. It writes the plan and leaves the branch alone.
 
+The `scope-check` skill checks that a change did only what was asked. A one-line request that comes back as a two-hundred-line diff is sorted edit by edit: needed by the request, noise (reformatting, renames, rewritten comments, moved code, stray files) or extra (options, layers, fallbacks, compatibility shims, unrelated fixes and changed defaults that nobody asked for). It proves each one by putting it back in a copy and running your checks. With `fix` it puts the noise back to exactly what it was, in one commit you can revert. The extras stay until you decide, and it never rewrites history or pushes.
+
 The `clean-commits` skill tidies the commits of a branch before review. It rewrites messages such as `wip` and `fix typo` in your project's own convention, folds a fix-up commit into the commit it corrects, and removes an attempt together with its revert. It plans first and rewrites only when asked. It never touches a commit that is pushed, shared with another branch or part of a merge, it never pushes, and the files are identical afterwards.
 
 ## Before and after
@@ -190,6 +192,7 @@ Run it as `/anti-slopware`.
 | `/anti-slopware errors` or `/error-slop` | Report error handling that hides failures; add `fix` to change it |
 | `/anti-slopware deps` or `/dep-check` | Report unused, missing and unverifiable dependencies; add `fix` to edit the manifest |
 | `/anti-slopware tests` or `/test-slop` | Report tests that prove nothing or were changed to pass; add `fix` to restore, strengthen or remove them |
+| `/anti-slopware scope` or `/scope-check` | List the edits a change made beyond what was asked; add `fix` to put the noise back, `fix extra` to put back the extras too |
 | `/anti-slopware done` or `/done-check` | Check a change that was called finished against what was asked and what it claims; it reports and changes nothing |
 | `/anti-slopware guard` | Turn guard mode on for this session |
 | `/anti-slopware guard hard` | Guard mode with the strictest rules |
