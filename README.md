@@ -76,6 +76,8 @@ This is not a minifier. Fewer lines is a side effect, not the goal. When a named
 
 Use one or both. Guard keeps new code clean. Fix deals with what is already there.
 
+Guard also covers how the work is finished. A failing check is fixed at its cause and never silenced. A failing test is not bent, skipped or cut out of the run. Nothing is faked when a service is out of reach. And the summary says what ran, what is not done and what could not be verified, starting with the fact that the checks are red when they are.
+
 ## How it works
 
 <p align="center"><img src="assets/pipeline.svg" alt="Fix mode in five steps: baseline, find, apply, verify, report" width="100%"></p>
