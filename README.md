@@ -62,6 +62,12 @@ The `test-slop` skill checks that a green test suite means something. It finds t
 
 It also checks what a change did to its own tests: an assertion loosened, an expected value changed, a test skipped, renamed or deleted, a failing case dropped so the suite stays green. It runs the old test against the new code, and a fix's test against the code before the fix. A test edit that follows a stated behaviour change is left alone. A test bent to fit broken code is restored, and the failure it was hiding is reported as a possible bug. It never edits the code under test.
 
+### Finished work
+
+The `done-check` skill checks whether a change that was called finished really is. It sets what was asked and what the change claims beside the diff, runs your checks itself, and says for each claim whether the evidence supports it.
+
+It looks for work that only looks finished: a placeholder or a canned result where the behaviour should be, code that fits only the inputs the tests use, a new option that nothing reads, a type error or a lint rule silenced where it should have been fixed, a sleep over a race, and lines that a "refactor" dropped. It compares the tests that run now with the tests that ran before. It changes nothing and it never says a change is good. It says what holds, what does not, and what nobody could check.
+
 This is not a minifier. Fewer lines is a side effect, not the goal. When a named constant or a small helper makes code clearer, it adds one, and it never trades clarity for brevity.
 
 ## Two modes
@@ -184,6 +190,7 @@ Run it as `/anti-slopware`.
 | `/anti-slopware errors` or `/error-slop` | Report error handling that hides failures; add `fix` to change it |
 | `/anti-slopware deps` or `/dep-check` | Report unused, missing and unverifiable dependencies; add `fix` to edit the manifest |
 | `/anti-slopware tests` or `/test-slop` | Report tests that prove nothing or were changed to pass; add `fix` to restore, strengthen or remove them |
+| `/anti-slopware done` or `/done-check` | Check a change that was called finished against what was asked and what it claims; it reports and changes nothing |
 | `/anti-slopware guard` | Turn guard mode on for this session |
 | `/anti-slopware guard hard` | Guard mode with the strictest rules |
 
