@@ -8,6 +8,7 @@ Run these for every language in scope. They look for bugs, which is a different 
 | `.js` `.jsx` `.ts` `.tsx` `.mjs` `.cjs` | [lang-javascript.md](lang-javascript.md) |
 | `.java` | [lang-java.md](lang-java.md) |
 | `.kt` `.kts` | [lang-kotlin.md](lang-kotlin.md) |
+| `.swift` | [lang-swift.md](lang-swift.md) |
 | `.cs` | [lang-csharp.md](lang-csharp.md) |
 | `.c` `.h` | [lang-c.md](lang-c.md) |
 | `.cpp` `.cc` `.cxx` `.hpp` | [lang-cpp.md](lang-cpp.md), then [lang-c.md](lang-c.md) |

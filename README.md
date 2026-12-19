@@ -264,6 +264,7 @@ Cleanup is one job. Finding bugs is another. For each language in your code, the
 | SQL | A scratch database, `EXPLAIN`, SQLFluff | `= NULL`, join fan-out, outer joins turned inner, `UPDATE` with no `WHERE`, positional `INSERT ... SELECT *` |
 | Ruby | `ruby -wc`, RuboCop, Brakeman, bundler-audit | Bang methods that return `nil`, `rescue Exception`, shared `Hash.new([])` defaults, `and` and `or` precedence |
 | Kotlin | The project's build or `kotlinc`, detekt, Android Lint | `!!` and platform types, `data class` equality, coroutines nobody cancels or awaits, `?.let { } ?:` running both sides |
+| Swift | The project's build or `swiftc`, strict concurrency checking, Thread and Address Sanitizer, SwiftLint, Periphery | `!` and `try!`, retain cycles, a `Task` whose error nobody reads, `ArraySlice` indices, protocol extension methods chosen by the static type |
 
 </details>
 
