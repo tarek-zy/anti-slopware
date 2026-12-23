@@ -18,6 +18,7 @@ Shipped one skill at a time, each with examples and tests.
 - [x] `done-check`: checks a change that was called finished against the request and against its own claims; placeholder and canned code, checks silenced where they should have been fixed, code removed without being asked, claims that nothing backs; report only
 - [x] `scope-check`: checks that a change did only what was asked; sorts every edit into needed, noise and extra, proves it by putting each one back and running the checks; puts the noise back on request and leaves the extras to the user
 - [x] `clean-commits`: commit messages in the project's convention, fix-up commits folded into the commit they correct; plans first, rewrites only commits nobody else has
+- [x] `slop-report`: audits a whole project and changes nothing; the findings of every area in one report, proved where they can be, ranked by harm, each group with the command that deals with it
 
 ## v1.1
 
@@ -27,7 +28,6 @@ Shipped one skill at a time, each with examples and tests.
 
 ## v1.2
 
-- `slop-report`: audit only
 - `mem-safe`: the C checks as their own skill
 
 ## Later
