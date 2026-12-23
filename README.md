@@ -68,6 +68,12 @@ The `done-check` skill checks whether a change that was called finished really i
 
 It looks for work that only looks finished: a placeholder or a canned result where the behaviour should be, code that fits only the inputs the tests use, a new option that nothing reads, a type error or a lint rule silenced where it should have been fixed, a sleep over a race, and lines that a "refactor" dropped. It compares the tests that run now with the tests that ran before. It changes nothing and it never says a change is good. It says what holds, what does not, and what nobody could check.
 
+### Audit
+
+The `slop-report` skill audits a whole project and changes nothing. In one pass it looks for what the other skills look for: bugs, errors that are hidden, tests that prove nothing, dependencies that are unused, missing or invented, duplicated, useless and verbose code, structure, documentation and leftover files. It runs your checks in a temporary copy, proves each finding where it can, and says whether a finding comes from a run, a search or reading alone.
+
+The report ranks by harm and not by count, and its first lines say where to start and which command deals with each group. It lists what looks like slop and is not, so nobody removes it later. It gives no score, and it never says that a project is clean.
+
 This is not a minifier. Fewer lines is a side effect, not the goal. When a named constant or a small helper makes code clearer, it adds one, and it never trades clarity for brevity.
 
 ## Two modes
@@ -196,6 +202,7 @@ Run it as `/anti-slopware`.
 | `/anti-slopware tests` or `/test-slop` | Report tests that prove nothing or were changed to pass; add `fix` to restore, strengthen or remove them |
 | `/anti-slopware scope` or `/scope-check` | List the edits a change made beyond what was asked; add `fix` to put the noise back, `fix extra` to put back the extras too |
 | `/anti-slopware done` or `/done-check` | Check a change that was called finished against what was asked and what it claims; it reports and changes nothing |
+| `/anti-slopware audit` or `/slop-report` | Audit the whole project: findings by area, ranked by harm, with the command that deals with each; it changes nothing |
 | `/anti-slopware guard` | Turn guard mode on for this session |
 | `/anti-slopware guard hard` | Guard mode with the strictest rules |
 
