@@ -3,7 +3,7 @@ name: slop-report
 description: Audits a whole project and changes nothing. One read-only pass over what the other skills in this plugin look for - duplicated, useless and verbose code, the bugs each language is known for, error handling that hides failures, tests that prove nothing, dependencies that are unused, missing or invented, structure, documentation that disagrees with the code, and leftover files. Proves each finding where it can, counts them by area, and ranks them so the user knows what to fix first and which skill fixes it. Use when the user asks for an audit, a health check, a slop report or a code quality report, asks what state a codebase is in or where to start cleaning it, wants findings with no edits, or types /slop-report or /anti-slopware audit.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # slop-report
@@ -27,6 +27,7 @@ The report is the reply. Write it to a file only when the user names one.
 
 - Everything tracked, plus untracked files that are not ignored.
 - Read, but never a source of findings: generated files, vendored and third-party code, lock files, migrations, snapshots. Name them under "Not looked at".
+- A generator that is part of the project is code like any other. What it writes wrong is one finding, in the generator, and none in the file it wrote.
 - Ignored and untracked files matter to one area only, `junk`.
 - Count the files and the lines by language first. That is the size the findings are set against.
 - A project too large to read in one pass: go one top-level folder or module at a time, and list under "Not looked at" what was not read. A count is of what was found in what was read. Never scale it up to the rest.
@@ -36,7 +37,9 @@ The report is the reply. Write it to a file only when the user names one.
 
 Find the project's own checks from its configuration and its CI file: build, tests, type-check, linter. Run each one and record the command and the result. A check that already fails is the first finding.
 
-Run them in a temporary copy and never in the project, because a build or a test run writes into the folder it runs in: caches, compiled files, coverage data. Make the copy without touching the repository (`git archive` or a plain copy, not a worktree, which writes to `.git`), and copy or link the installed dependencies into it. Point `TMPDIR` at a scratch folder of your own. In the project itself run only commands that read, and keep interpreters from writing caches there.
+Run them in a temporary copy and never in the project, because a build or a test run writes into the folder it runs in: caches, compiled files, coverage data. Make one new folder for the run with `mktemp -d`, and keep the copy, the scratch folder and every throwaway script inside it. At the end delete that folder and nothing else. A folder that was there before the run is not yours, whatever its name. Make the copy without touching the repository (`git archive` or a plain copy, not a worktree, which writes to `.git`), and copy or link the installed dependencies into it. Point `TMPDIR` at the scratch folder. In the project itself run only commands that read, and keep interpreters from writing caches there. Git is one of them: `git status` and `git diff` can rewrite the index, so run git in the project with `--no-optional-locks`.
+
+Before the first command, record what the project looks like: the output of `git status --porcelain --ignored`, and a hash of every file outside `.git` and the dependency folders. Compare both at the end. "Nothing was changed" in the first line of the report rests on that comparison. If something differs, the first line names it in place of those words.
 
 The tools that the language files list run in the copy as well, in the mode that reports and never in the mode that fixes. Install nothing. A check or a tool that cannot run is "not verified", and the report says which.
 
@@ -61,7 +64,7 @@ Rules for every area:
 
 - **The lists of what is not a finding apply.** Each skill has one ("Not slop", "Does not count", "Not a problem", "Never a candidate"). Something on any of them is not a finding in any area. The ones a reader would expect to see reported go under "Looks like slop, is not", with the reason, so nobody removes them later.
 - **Search before calling anything unused.** The whole repository, including strings, configuration, templates, scripts and build files. Code reached by name from a settings file, by registration, by an entry point or by public export is used.
-- **Prove what can be proved, in the copy.** Break the code and show that the test still passes. Call the function with the input that goes wrong. Trigger the failure and show that nothing reports it. Throwaway scripts stay outside the project and are deleted afterwards.
+- **Prove what can be proved, in the copy.** Break the code and show that the test still passes. Call the function with the input that goes wrong. Trigger the failure and show that nothing reports it. Throwaway scripts stay in the run's own folder and go when it is deleted.
 - **Say how each finding was established**: `run` (a tool reported it or a script reproduced it), `search` (a search of the whole repository), or `read` (by reading only). Never write "confirmed" for something that was only read.
 - **One finding, one section.** A finding that fits two areas goes in the area whose skill would fix it: an empty handler is a hidden error, a test that copies the code is a test finding. The other section does not repeat it.
 - **Count places.** The same kind of finding in six places counts six and takes one line that lists the places.
@@ -115,6 +118,7 @@ Not verified: <the checks, tools and paths that could not be run here, and why>
 For the current change: <only when there is one: what it is, then `done-check`, `scope-check`, `test-slop`>
 ```
 
+- The last entry under "Checks" is the comparison from step 3: what was compared, and that it is the same.
 - Every section lists its findings the way "Bugs" does: one line each, with the file, the line, the name, and how it was established.
 - An area that was audited and has no finding keeps its line: `<section>: none found`, with what was read and what ran. An area that was not audited goes under "Not looked at" and has no line of its own.
 - A section with more than twenty lines shows the twenty that rank highest and says how many more there are. The user can ask for that area alone.
